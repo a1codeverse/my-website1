@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>For You — Little World</title>
+    <style>
+      :root {
+        --accent1: #ff7ab6;
+        --accent2: #ffad8a;
+        --muted: #6b7280;
+        --bg: linear-gradient(180deg, #fff8fb, #fff);
+        --heart-color: #ff2d55;
+        --glass: rgba(255, 255, 255, 0.92);
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+        background: var(--bg);
+        color: #111;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+        position: sticky;
+        top: 10px;
+        background: transparent;
+        z-index: 40;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        background: linear-gradient(45deg, var(--accent1), var(--accent2));
+      }
+      nav select {
+        padding: 8px;
+        border-radius: 10px;
+      }
+      main {
+        margin-top: 12px;
+      }
+      .card {
+        background: var(--glass);
+        backdrop-filter: blur(6px);
+        padding: 14px;
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0;
+      }
+      p.lead {
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .btn {
+        background: linear-gradient(90deg, var(--accent1), var(--accent2));
+        padding: 0.6rem 0.9rem;
+        border-radius: 999px;
+        color: white;
+        border: 0;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .btn.ghost {
+        background: #fff;
+        color: var(--accent1);
+        border: 2px solid #ffd1e6;
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+      }
+      .cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .card-item {
+        background: #fff;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+        cursor: pointer;
+        text-align: center;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        margin: 18px 0;
+      }
+      .floating-hearts {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        overflow: hidden;
+      }
+      .float {
+        position: absolute;
+        opacity: 0.85;
+        animation: floatUp linear infinite;
+        color: rgba(255, 80, 140, 0.9);
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(40vh) rotate(0);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-120vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+      .game-heart {
+        color: var(--heart-color);
+        font-size: 20px;
+        line-height: 1;
+      }
+      .fall-heart {
+        position: absolute;
+        user-select: none;
+        cursor: pointer;
+        animation: fall 4s linear forwards;
+        color: var(--heart-color);
+        font-size: 28px;
+      }
+      @keyframes fall {
+        0% {
+          transform: translateY(-20vh);
+        }
+        100% {
+          transform: translateY(110vh);
+          opacity: 0;
+        }
+      }
+      .modal-wrap {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        z-index: 120;
+      }
+      .modal {
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px;
+        max-width: 760px;
+        width: 100%;
+        max-height: 80vh;
+        overflow: auto;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.15);
+      }
+      .perspective {
+        perspective: 1000px;
+      }
+      .flip-card {
+        width: 100%;
+        height: 150px;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s;
+        cursor: pointer;
+        border-radius: 14px;
+      }
+      .flip-card .side {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      .flip-card .front {
+        background: #fff;
+      }
+      .flip-card .back {
+        background: #fff0f6;
+        transform: rotateY(180deg);
+      }
+      .flip-card.rotY {
+        transform: rotateY(180deg);
+      }
+      /* wheel */
+      .wheel-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .wheel-canvas {
+        width: 92vw;
+        max-width: 420px;
+        height: 92vw;
+        max-height: 420px;
+        border-radius: 50%;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .wheel-center {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+      .pointer {
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 18px;
+        height: 18px;
+        background: linear-gradient(180deg, #ff6b9b, #ff3b7f);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        border-radius: 2px;
+        z-index: 5;
+      }
+      .wheel-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .info-line {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .confetti-piece {
+        position: fixed;
+        z-index: 9999;
+        pointer-events: none;
+        width: 10px;
+        height: 14px;
+        border-radius: 2px;
+        opacity: 0;
+        transform-origin: center;
+      }
+      @media (min-width: 700px) {
+        .cols-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .cols-4 {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .reward-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .sticky-bottom {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 12px;
+        background: var(--glass);
+        padding: 8px 12px;
+        border-radius: 999px;
+        box-shadow: var(--shadow);
+        z-index: 80;
+      }
+
+      /* Doodle specific */
+      .doodle-canvas {
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+        background: #fff;
+        touch-action: none; /* prevent default touch scrolling while drawing */
+        -ms-touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="floating-hearts" id="floatingHearts"></div>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo">❤</div>
+          <strong>For You</strong>
+        </div>
+        <div>
+          <select id="navSelect" aria-label="Navigate">
+            <option value="home">Home</option>
+            <option value="reasons">Reasons</option>
+            <option value="games">Mini Games</option>
+            <option value="gifts">Gift Center</option>
+            <option value="mall">Virtual Mall</option>
+            <option value="surprise">Plans</option>
+            <option value="secret">Secret</option>
+          </select>
+        </div>
+      </header>
+
+      <main id="appRoot"></main>
+
+      <footer>
+        Made with ❤️ and a little mischief. Tip: explore everything — secrets
+        await.
+      </footer>
+    </div>
+
+    <div id="modalContainer" style="display: none"></div>
+    <div id="confettiRoot"></div>
+    <div class="sticky-bottom" id="stickyRewards" style="display: none">
+      <div class="reward-bar">
+        🎁 <span id="rewardCount">0</span> rewards unlocked
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        /* ---------- State & Utils ---------- */
+        const root = document.getElementById("appRoot");
+        const modal = document.getElementById("modalContainer");
+        const nav = document.getElementById("navSelect");
+        const confettiRoot = document.getElementById("confettiRoot");
+        const sticky = document.getElementById("stickyRewards");
+
+        const rand = (a, b) => Math.random() * (b - a) + a;
+        const PICK = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        const state = {
+          route: "home",
+          rewards: JSON.parse(localStorage.getItem("rewards") || "{}"),
+          secretUnlocked: JSON.parse(
+            localStorage.getItem("secretUnlocked") || "false"
+          ),
+          lastPrize: JSON.parse(localStorage.getItem("lastPrize") || "null"),
+        };
+
+        function saveState() {
+          localStorage.setItem("rewards", JSON.stringify(state.rewards));
+          localStorage.setItem(
+            "secretUnlocked",
+            JSON.stringify(state.secretUnlocked)
+          );
+          localStorage.setItem("lastPrize", JSON.stringify(state.lastPrize));
+          updateRewardUI();
+        }
+
+        function updateRewardUI() {
+          const count = Object.keys(state.rewards).filter(
+            (k) => state.rewards[k]
+          ).length;
+          document.getElementById("rewardCount").innerText = count;
+          sticky.style.display = count > 0 ? "block" : "none";
+        }
+
+        /* Floating hearts */
+        function initFloatingHearts() {
+          const wrap = document.getElementById("floatingHearts");
+          wrap.innerHTML = "";
+          for (let i = 0; i < 12; i++) {
+            const d = document.createElement("div");
+            d.className = "float";
+            d.style.left = rand(0, 100) + "%";
+            d.style.fontSize = Math.floor(rand(14, 36)) + "px";
+            d.style.animationDuration = Math.floor(rand(8, 16)) + "s";
+            d.style.animationDelay = Math.floor(rand(0, 5)) + "s";
+            d.textContent = "❤";
+            wrap.appendChild(d);
+          }
+        }
+
+        /* Modal + Popup */
+        function showModal(html) {
+          modal.innerHTML = `<div class="modal-wrap"><div class="modal">${html}</div></div>`;
+          modal.style.display = "block";
+        }
+        function closeModal() {
+          modal.innerHTML = "";
+          modal.style.display = "none";
+        }
+        function showPopup(emoji, text, duration = 2600) {
+          const p = document.createElement("div");
+          p.className = "modal-wrap";
+          p.style.background = "transparent";
+          p.style.justifyContent = "center";
+          const card = document.createElement("div");
+          card.className = "modal";
+          card.style.maxWidth = "260px";
+          card.innerHTML = `<div style="text-align:center;font-size:34px">${emoji}</div><div style="margin-top:8px">${text}</div>`;
+          p.appendChild(card);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), duration);
+        }
+
+        /* Confetti */
+        function burstConfetti(
+          x = window.innerWidth / 2,
+          y = window.innerHeight / 2,
+          count = 28
+        ) {
+          for (let i = 0; i < count; i++) {
+            const el = document.createElement("div");
+            el.className = "confetti-piece";
+            const colors = [
+              "#FF7AB6",
+              "#FFAD8A",
+              "#FFD1E6",
+              "#FFE07A",
+              "#9BE7FF",
+            ];
+            el.style.background =
+              colors[Math.floor(Math.random() * colors.length)];
+            el.style.left = x + (Math.random() * 40 - 20) + "px";
+            el.style.top = y + (Math.random() * 40 - 20) + "px";
+            el.style.opacity = 1;
+            confettiRoot.appendChild(el);
+            const vx = rand(-120, 120),
+              vy = rand(-350, -120),
+              rot = rand(-720, 720);
+            let t = 0;
+            const dur = rand(1200, 2000);
+            function step(ts) {
+              t += 16;
+              const prog = Math.min(t / dur, 1);
+              el.style.transform = `translate(${vx * prog}px, ${
+                vy * prog + prog * prog * 200
+              }px) rotate(${rot * prog}deg)`;
+              el.style.opacity = String(1 - prog);
+              if (prog >= 1) el.remove();
+              else requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          }
+        }
+
+        /* Tiny win tone */
+        function playWinTone() {
+          try {
+            const ctx = new (window.AudioContext ||
+              window.webkitAudioContext)();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.value = 880;
+            g.gain.value = 0.001;
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start();
+            g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+            o.stop(ctx.currentTime + 0.6);
+          } catch (e) {}
+        }
+
+        /* ---------- Templates ---------- */
+        function homeHTML() {
+          return `
+      <section class="card"><h1>Hey there ❤️</h1>
+      <p class="lead">A tiny playful world — games, gifts, and little secrets. Designed Just For You , Yess Miss Cutie , Only For You!</p>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+        <button class="btn" id="homeYes">Yes</button>
+        <button class="btn ghost" id="homeNo" style="position:relative">No</button>
+      </div>
+      <div style="margin-top:12px" class="grid cols-3">
+        <div class="card-item" data-route="reasons"><strong>Reasons</strong><div class="small">Flip cards</div></div>
+        <div class="card-item" data-route="games"><strong>Mini Games</strong><div class="small">Play & unlock</div></div>
+        <div class="card-item" data-route="gifts"><strong>Gifts</strong><div class="small">Cute popups</div></div>
+        <div class="card-item" data-route="mall"><strong>Mall</strong><div class="small">50+ items</div></div>
+        <div class="card-item" data-route="surprise"><strong>Plans</strong><div class="small">Pick a promise</div></div>
+        <div class="card-item" data-action="secret-hint"><strong>Secret</strong><div class="small">Find hidden fun</div></div>
+      </div>
+      </section>
+    `;
+        }
+
+        function reasonsHTML() {
+          const cards = [
+            { title: "Your Smile", text: "Your smile brightens My Heart ." },
+            {
+              title: "Your Eyes",
+              text: "I get lost in your eyes — and I like it there.",
+            },
+            {
+              title: "Your Laugh",
+              text: "Your laugh makes even boring moments fun.",
+            },
+            {
+              title: "Your Kindness",
+              text: "The way you care for small things matters to me.",
+            },
+            {
+              title: "Your Voice",
+              text: "Hearing you is my favorite part of the day.",
+            },
+            {
+              title: "Little Things",
+              text: "Tiny gestures from you mean the most.",
+            },
+          ];
+
+          let html = `<section class="card"><h2>Reasons I Love You</h2><p class="small">Flip or tap each card to see a small note.</p><div style="margin-top:12px" class="grid cols-3">`;
+          cards.forEach((c, i) => {
+            html += `
+      <div class="card-item perspective" style="padding:8px">
+        <div class="flip-card" data-index="${i}">
+          <div class="side front" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <strong>${c.title}</strong>
+            <div class="small" style="margin-top:6px">Tap to flip</div>
+          </div>
+          <div class="side back" style="display:flex;align-items:center;justify-content:center;padding:14px">
+            <div style="text-align:center">${c.text}</div>
+          </div>
+        </div>
+      </div>
+      `;
+          });
+          html += `</div></section>`;
+          return html;
+        }
+
+        function gamesHTML() {
+          return `<section class="card">
+      <h2>Mini Games</h2>
+      <p class="small">Play to earn cute rewards — optimized for touch.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" data-tab="hearts">Heart Catcher</button>
+        <button class="btn ghost" data-tab="reaction">Reaction Tap</button>
+        <button class="btn ghost" data-tab="wheel">Spin the Wheel</button>
+        <button class="btn ghost" data-tab="draw">Doodle Corner</button>
+      </div>
+      <div id="gamesArea" style="margin-top:12px" class="card"><div id="gameContent"></div></div>
+    </section>`;
+        }
+
+        function giftsHTML() {
+          return `<section class="card"><h2>Gift Center</h2>
+      <div class="grid cols-2" style="margin-top:12px">
+        <div class="card-item" data-gift="hug"><div style="font-size:28px">🤗</div><strong>Virtual Hug</strong><div class="small">Tap to feel a hug</div></div>
+        <div class="card-item" data-gift="letter"><div style="font-size:28px">💌</div><strong>Open Letter</strong><div class="small">A simple letter</div></div>
+        <div class="card-item" data-gift="mystery"><div style="font-size:28px">🎁</div><strong>Mystery Box</strong><div class="small">Open a surprise</div></div>
+        <div class="card-item" data-gift="coupon"><div style="font-size:28px">🎟️</div><strong>Lucky Coupon</strong><div class="small">Redeem a treat</div></div>
+      </div></section>`;
+        }
+
+        function mallHTML() {
+          return `<section class="card"><h2>Virtual Mall</h2><p class="small">50+ playful items — tap any.</p>
+      <div id="mallGrid" class="grid cols-4" style="margin-top:12px"></div>
+      <div id="mallPeek" style="margin-top:10px" class="small"></div>
+    </section>`;
+        }
+
+        function plansHTML() {
+          return `<section class="card"><h2>Plans & Promises</h2><p class="small">Pick a simple promise.</p>
+      <div class="grid cols-2" style="margin-top:12px">
+        <div class="card-item" data-plan="video">📹 Weekly Video Call — cozy chat</div>
+        <div class="card-item" data-plan="care">📦 Care Package — small surprise</div>
+        <div class="card-item" data-plan="letters">✉️ Handwritten Letter — I'll send one</div>
+        <div class="card-item" data-plan="visit">✈️ Plan a Future Visit — we'll pick</div>
+      </div>
+      <div id="planPick" style="margin-top:12px"></div>
+    </section>`;
+        }
+
+        function secretHTML() {
+          return `<section class="card"><h2>Secret Page 💌</h2>
+      <div class="card-item">
+        <strong>A small secret just for you:</strong>
+        <div style="margin-top:10px;font-size:16px;line-height:1.4">
+          You make ordinary days feel special. Keep being you — you're stronger and more amazing than you know. 💫
+        </div>
+      </div>
+    </section>`;
+        }
+
+        /* ---------- Render & Attach ---------- */
+        nav.addEventListener("change", () => navigate(nav.value));
+        function navigate(route) {
+          state.route = route;
+          nav.value = route;
+          render();
+        }
+
+        function render() {
+          initFloatingHearts();
+          switch (state.route) {
+            case "home":
+              root.innerHTML = homeHTML();
+              break;
+            case "reasons":
+              root.innerHTML = reasonsHTML();
+              break;
+            case "games":
+              root.innerHTML = gamesHTML();
+              break;
+            case "gifts":
+              root.innerHTML = giftsHTML();
+              break;
+            case "mall":
+              root.innerHTML = mallHTML();
+              break;
+            case "surprise":
+              root.innerHTML = plansHTML();
+              break;
+            case "secret":
+              root.innerHTML = secretHTML();
+              break;
+            default:
+              root.innerHTML = homeHTML();
+          }
+          attach();
+          updateRewardUI();
+        }
+
+        function attach() {
+          // Home
+          const yes = document.getElementById("homeYes");
+          if (yes)
+            yes.onclick = () => {
+              showModal(
+                `<h3 style="margin:0 0 8px">Looks like you like the website…</h3><p>maybe you like the creator even more? 😉</p><div style="margin-top:12px"><button class="btn" id="modalTell">Tell me more</button> <button class="btn ghost" id="modalClose">Close</button></div>`
+              );
+              setTimeout(() => {
+                const t = document.getElementById("modalTell");
+                if (t)
+                  t.onclick = () => {
+                    closeModal();
+                    navigate("reasons");
+                  };
+                const c = document.getElementById("modalClose");
+                if (c) c.onclick = closeModal;
+              }, 50);
+            };
+          const noBtn = document.getElementById("homeNo");
+          if (noBtn) {
+            noBtn.addEventListener(
+              "mouseenter",
+              () =>
+                (noBtn.style.transform = `translate(${Math.floor(
+                  rand(-120, 120)
+                )}px,${Math.floor(rand(-60, 60))}px)`)
+            );
+            noBtn.addEventListener(
+              "touchstart",
+              () =>
+                (noBtn.style.transform = `translate(${Math.floor(
+                  rand(-120, 120)
+                )}px,${Math.floor(rand(-60, 60))}px)`)
+            );
+          }
+
+          // Navigation cards
+          document
+            .querySelectorAll(".card-item[data-route]")
+            .forEach((el) => (el.onclick = () => navigate(el.dataset.route)));
+          const secretHint = document.querySelector(
+            '.card-item[data-action="secret-hint"]'
+          );
+          if (secretHint)
+            secretHint.onclick = () =>
+              alert(
+                "Play the games and open some gifts — secrets unlock as you explore!"
+              );
+
+          // Flip cards
+          document.querySelectorAll(".flip-card").forEach((fc) => {
+            fc.onclick = () => fc.classList.toggle("rotY");
+          });
+
+          // game tabs
+          document.querySelectorAll("button[data-tab]").forEach((btn) => {
+            btn.onclick = () => {
+              document
+                .querySelectorAll("button[data-tab]")
+                .forEach((x) => x.classList.remove("active"));
+              btn.classList.add("active");
+              showGameTab(btn.dataset.tab);
+            };
+          });
+          // default tab
+          const start = localStorage.getItem("startTab") || "hearts";
+          const defaultBtn =
+            document.querySelector(`button[data-tab="${start}"]`) ||
+            document.querySelector('button[data-tab="hearts"]');
+          if (defaultBtn) defaultBtn.click();
+
+          // gift handlers
+          document.querySelectorAll(".card-item[data-gift]").forEach((el) => {
+            el.onclick = () => {
+              const g = el.dataset.gift;
+              if (g === "hug") {
+                showPopup("🤗", "A warm hug sent through the screen.");
+                state.rewards.hug = true;
+                saveState();
+              } else if (g === "coupon") {
+                showPopup("🎟️", "Redeem this for a Silly Dance By Me.");
+                state.rewards.coupon = true;
+                saveState();
+              } else if (g === "letter") {
+                showOpenLetter();
+              } else if (g === "mystery") {
+                showMysteryBox();
+              }
+            };
+          });
+
+          // mall populate
+          if (state.route === "mall") {
+            buildMallGrid();
+          }
+
+          // plans
+          document.querySelectorAll(".card-item[data-plan]").forEach((el) => {
+            el.onclick = () => {
+              const p = el.dataset.plan;
+              const pick = document.getElementById("planPick");
+              if (pick)
+                pick.innerHTML = `You chose: <strong>${p}</strong> — I'll make it happen 💖`;
+            };
+          });
+
+          // modal close
+          modal.onclick = (e) => {
+            if (e.target === modal) closeModal();
+          };
+          window.onkeydown = (e) => {
+            if (e.key === "Escape") closeModal();
+          };
+        }
+
+        /* ---------- Games (hearts, reaction, wheel, draw) ---------- */
+        function showGameTab(tab) {
+          const gc = document.getElementById("gameContent");
+          if (!gc) return;
+          gc.innerHTML = "";
+          if (tab === "hearts") {
+            const wrap = document.createElement("div");
+            wrap.style.position = "relative";
+            wrap.style.height = "260px";
+            wrap.style.borderRadius = "12px";
+            wrap.style.overflow = "hidden";
+            wrap.style.background = "linear-gradient(180deg,#fff,#ffeef6)";
+            wrap.style.padding = "6px";
+            const scoreBox = document.createElement("div");
+            scoreBox.style.position = "absolute";
+            scoreBox.style.left = "10px";
+            scoreBox.style.bottom = "10px";
+            scoreBox.style.background = "rgba(255,255,255,0.85)";
+            scoreBox.style.padding = "6px";
+            scoreBox.style.borderRadius = "8px";
+            scoreBox.innerText = "Score: 0";
+            wrap.appendChild(scoreBox);
+            gc.appendChild(wrap);
+            let score = 0,
+              running = true;
+            const hearts = [];
+            function spawn() {
+              if (!running) return;
+              const el = document.createElement("div");
+              el.className = "fall-heart";
+              el.style.left = rand(2, 94) + "%";
+              el.style.fontSize = Math.floor(rand(20, 42)) + "px";
+              el.style.top = "-10%";
+              el.textContent = "❤";
+              el.onclick = () => {
+                score++;
+                scoreBox.innerText = "Score: " + score;
+                el.remove();
+              };
+              wrap.appendChild(el);
+              hearts.push(el);
+              setTimeout(() => spawn(), Math.floor(rand(350, 900)));
+              if (hearts.length > 45) {
+                const h = hearts.shift();
+                if (h) h.remove();
+              }
+            }
+            spawn();
+            const check = setInterval(() => {
+              if (score >= 12) {
+                running = false;
+                clearInterval(check);
+                hearts.forEach((h) => h.remove());
+                showPopup("🤗", "You unlocked a mini-hug! Check Gift Center.");
+                state.rewards.heartCatcher = true;
+                saveState();
+                burstConfetti(
+                  window.innerWidth / 2,
+                  window.innerHeight / 2,
+                  32
+                );
+                playWinTone();
+              }
+            }, 300);
+          } else if (tab === "reaction") {
+            const grid = document.createElement("div");
+            grid.style.display = "grid";
+            grid.style.gridTemplateColumns = "repeat(5,1fr)";
+            grid.style.gap = "8px";
+            const info = document.createElement("div");
+            info.style.marginTop = "8px";
+            let active = null,
+              score = 0,
+              timeLeft = 12,
+              timer;
+            function randActive() {
+              active = Math.floor(rand(0, 15));
+              renderGrid();
+            }
+            function renderGrid() {
+              grid.innerHTML = "";
+              for (let i = 0; i < 15; i++) {
+                const c = document.createElement("div");
+                c.className = "game-heart";
+                c.style.height = "48px";
+                c.style.borderRadius = "8px";
+                c.style.display = "flex";
+                c.style.alignItems = "center";
+                c.style.justifyContent = "center";
+                c.style.boxShadow = "0 6px 18px rgba(0,0,0,0.06)";
+                c.style.background = i === active ? "#ffdce6" : "#fff";
+                c.style.fontSize = "20px";
+                c.textContent = "❤";
+                c.onclick = () => {
+                  if (i === active) {
+                    score++;
+                    randActive();
+                  }
+                };
+                grid.appendChild(c);
+              }
+            }
+            randActive();
+            info.innerHTML = `Time: <span id="rtTime">${timeLeft}</span>s &nbsp; Score: <span id="rtScore">${score}</span>`;
+            gc.appendChild(grid);
+            gc.appendChild(info);
+            timer = setInterval(() => {
+              timeLeft--;
+              if (timeLeft <= 0) {
+                clearInterval(timer);
+                if (score >= 10) {
+                  showPopup(
+                    "✨",
+                    "Nice reflexes — you unlocked a cute message!"
+                  );
+                  state.rewards.reaction = true;
+                  saveState();
+                  burstConfetti(
+                    window.innerWidth / 2,
+                    window.innerHeight / 2,
+                    28
+                  );
+                  playWinTone();
+                }
+              }
+              const tEl = document.getElementById("rtTime"),
+                sEl = document.getElementById("rtScore");
+              if (tEl) tEl.innerText = timeLeft;
+              if (sEl) sEl.innerText = score;
+            }, 1000);
+          } else if (tab === "wheel") {
+            const container = document.createElement("div");
+            container.className = "wheel-area";
+            const wheelWrap = document.createElement("div");
+            wheelWrap.className = "wheel-canvas";
+            const pointer = document.createElement("div");
+            pointer.className = "pointer";
+            wheelWrap.appendChild(pointer);
+            const center = document.createElement("div");
+            center.className = "wheel-center";
+            center.innerHTML = `<div style="font-weight:700">Spin</div><small class="small">Tap the button</small>`;
+            wheelWrap.appendChild(center);
+            const controls = document.createElement("div");
+            controls.className = "wheel-controls";
+            const spinBtn = document.createElement("button");
+            spinBtn.className = "btn";
+            spinBtn.innerText = "Spin";
+            const fastSpin = document.createElement("button");
+            fastSpin.className = "btn ghost";
+            fastSpin.innerText = "Quick Spin";
+            controls.appendChild(spinBtn);
+            controls.appendChild(fastSpin);
+            container.appendChild(wheelWrap);
+            container.appendChild(controls);
+            gc.appendChild(container);
+
+            // canvas
+            const canvas = document.createElement("canvas");
+            canvas.style.width = "100%";
+            canvas.style.height = "100%";
+            wheelWrap.appendChild(canvas);
+            const ctx = canvas.getContext("2d");
+
+            function resizeCanvas() {
+              const rect = wheelWrap.getBoundingClientRect();
+              canvas.width = rect.width;
+              canvas.height = rect.height;
+              // use integer pixel sizes for drawing; drawWheel scales based on current canvas size
+              drawWheel(currentAngle);
+            }
+            window.addEventListener("resize", resizeCanvas);
+
+            // prizes
+            const prizes = [
+              {
+                key: "hug",
+                label: "Hug",
+                emoji: "🤗",
+                msgs: [
+                  "A warm hug coming your way.",
+                  "Sending a virtual squeeze!",
+                ],
+              },
+              {
+                key: "kiss",
+                label: "Kiss",
+                emoji: "😘",
+                msgs: [
+                  "A cheeky kiss — saved for you.",
+                  "Pucker up — in spirit 😉",
+                ],
+              },
+              {
+                key: "note",
+                label: "Love Note",
+                emoji: "💌",
+                msgs: [
+                  "A short note: you make me smile.",
+                  "Thinking of you, always.",
+                ],
+              },
+              {
+                key: "coupon",
+                label: "Date",
+                emoji: "🎟️",
+                msgs: [
+                  "Redeem for a cozy video date.",
+                  "One movie + chat on me.",
+                ],
+              },
+              {
+                key: "star",
+                label: "Star",
+                emoji: "🌟",
+                msgs: [
+                  "You found a star — you shine bright.",
+                  "Save this little star ✨",
+                ],
+              },
+              {
+                key: "sweet",
+                label: "Sweet",
+                emoji: "🍫",
+                msgs: [
+                  "A tiny chocolate for your smile.",
+                  "Sweet like your messages.",
+                ],
+              },
+              {
+                key: "secret",
+                label: "Secret",
+                emoji: "🔐",
+                msgs: [
+                  "Secret unlocked — surprise incoming!",
+                  "You discovered something special.",
+                ],
+              },
+              {
+                key: "try",
+                label: "Try",
+                emoji: "🔄",
+                msgs: ["So close — spin again!", "Give it another whirl."],
+              },
+            ];
+            const SEG = prizes.length;
+            const colors = [
+              "#FFD6E6",
+              "#FFC9D9",
+              "#FFD9B8",
+              "#FFF2C2",
+              "#E7F7FF",
+              "#EAD5FF",
+              "#FDE2F3",
+              "#E8F8E8",
+            ];
+
+            let currentAngle = 0;
+            let spinning = false;
+
+            function drawWheel(angle) {
+              const w = canvas.width,
+                h = canvas.height;
+              if (!w || !h) return;
+              const cx = w / 2,
+                cy = h / 2,
+                r = (Math.min(w, h) / 2) * 0.94;
+              ctx.clearRect(0, 0, w, h);
+              ctx.save();
+              ctx.translate(0, 0);
+              for (let i = 0; i < SEG; i++) {
+                const start = angle + (i / SEG) * Math.PI * 2;
+                const end = angle + ((i + 1) / SEG) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, start, end);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255,255,255,0.6)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                const mid = (start + end) / 2;
+                ctx.save();
+                ctx.translate(
+                  cx + Math.cos(mid) * (r * 0.63),
+                  cy + Math.sin(mid) * (r * 0.63)
+                );
+                ctx.rotate(mid + Math.PI / 2);
+                ctx.font = `${Math.floor(r * 0.12)}px serif`;
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#333";
+                ctx.fillText(prizes[i].emoji, 0, -6);
+                ctx.font = `${Math.floor(r * 0.07)}px sans-serif`;
+                ctx.fillText(prizes[i].label, 0, r * 0.1);
+                ctx.restore();
+              }
+              // center circle
+              ctx.beginPath();
+              ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
+              ctx.fillStyle = "#fff";
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = "rgba(0,0,0,0.06)";
+              ctx.stroke();
+              // pointer notch
+              const pSize = Math.max(12, Math.floor(r * 0.08));
+              ctx.beginPath();
+              ctx.moveTo(cx - pSize, cy - r - 6);
+              ctx.lineTo(cx + pSize, cy - r - 6);
+              ctx.lineTo(cx, cy - r + pSize);
+              ctx.closePath();
+              ctx.fillStyle = "#ff6b9b";
+              ctx.fill();
+              ctx.restore();
+            }
+
+            resizeCanvas();
+
+            function spinTo(targetIndex, rotations = 6, duration = 4200) {
+              if (spinning) return;
+              spinning = true;
+              const start = performance.now();
+              const startAngle = currentAngle;
+              const segmentAngle = (2 * Math.PI) / SEG;
+              const targetMid =
+                -Math.PI / 2 - (targetIndex + 0.5) * segmentAngle;
+              const finalAngle = targetMid + rotations * 2 * Math.PI;
+              const delta = finalAngle - startAngle;
+              function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+              }
+              function frame(now) {
+                const t = Math.min(1, (now - start) / duration);
+                currentAngle = startAngle + delta * easeOutCubic(t);
+                drawWheel(currentAngle);
+                if (t < 1) requestAnimationFrame(frame);
+                else {
+                  spinning = false;
+                  announcePrize(targetIndex);
+                }
+              }
+              requestAnimationFrame(frame);
+            }
+
+            function announcePrize(idx) {
+              const prize = prizes[idx];
+              const msg = PICK(prize.msgs);
+              state.lastPrize = {
+                key: prize.key,
+                label: prize.label,
+                emoji: prize.emoji,
+                message: msg,
+                time: Date.now(),
+              };
+              state.rewards[prize.key] = true;
+              saveState();
+              const rect = wheelWrap.getBoundingClientRect();
+              burstConfetti(
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2,
+                32
+              );
+              playWinTone();
+              showModal(
+                `<div style="text-align:center"><div style="font-size:48px">${
+                  prize.emoji
+                }</div><h3 style="margin:6px 0">${
+                  prize.label
+                }</h3><p style="color:${"#6b7280"}">${msg}</p><div style="margin-top:12px"><button class="btn" id="closePrize">Close</button></div></div>`
+              );
+              setTimeout(() => {
+                const b = document.getElementById("closePrize");
+                if (b)
+                  b.onclick = () => {
+                    closeModal();
+                  };
+              }, 50);
+            }
+
+            function doRandomSpin(isFast = false) {
+              const idx = Math.floor(Math.random() * SEG);
+              const rotations = isFast
+                ? Math.floor(rand(3, 5))
+                : Math.floor(rand(6, 10));
+              spinTo(idx, rotations, isFast ? 1800 : 4200);
+            }
+
+            spinBtn.onclick = () => {
+              if (spinning) return;
+              doRandomSpin(false);
+            };
+            fastSpin.onclick = () => {
+              if (spinning) return;
+              doRandomSpin(true);
+            };
+
+            // flick to spin
+            let pointerDown = false,
+              startY = 0,
+              startTime = 0;
+            wheelWrap.addEventListener("pointerdown", (ev) => {
+              pointerDown = true;
+              startY = ev.clientY;
+              startTime = performance.now();
+              try {
+                wheelWrap.setPointerCapture(ev.pointerId);
+              } catch (e) {}
+            });
+            window.addEventListener("pointerup", (ev) => {
+              if (!pointerDown) return;
+              pointerDown = false;
+              const dy = startY - ev.clientY;
+              const dt = performance.now() - startTime;
+              const speed = dy / dt;
+              if (Math.abs(speed) > 0.2) {
+                doRandomSpin(Math.abs(speed) > 0.6);
+              }
+            });
+
+            // show last prize
+            if (state.lastPrize) {
+              const lp = state.lastPrize;
+              const lastLine = document.createElement("div");
+              lastLine.className = "small";
+              lastLine.style.marginTop = "8px";
+              lastLine.innerHTML = `Last prize: ${lp.emoji} <strong>${lp.label}</strong> — ${lp.message}`;
+              container.appendChild(lastLine);
+            }
+          } else if (tab === "draw") {
+            /* --- Improved Doodle Corner: touch/pointer friendly, high-DPI scaled, pointer capture --- */
+            const container = document.createElement("div");
+            container.style.display = "flex";
+            container.style.flexDirection = "column";
+            container.style.gap = "8px";
+
+            const canvas = document.createElement("canvas");
+            canvas.className = "doodle-canvas";
+            canvas.style.width = "100%";
+            canvas.style.height = "220px";
+            canvas.style.display = "block";
+            canvas.style.border = "1px solid rgba(0,0,0,0.04)";
+            canvas.style.background = "#fff";
+            // prevent touch default gestures on canvas
+            canvas.style.touchAction = "none";
+
+            const controls = document.createElement("div");
+            controls.style.marginTop = "8px";
+            const saveBtn = document.createElement("button");
+            saveBtn.className = "btn";
+            saveBtn.innerText = "Save Doodle";
+            const clearBtn = document.createElement("button");
+            clearBtn.className = "btn ghost";
+            clearBtn.style.marginLeft = "8px";
+            clearBtn.innerText = "Clear";
+            const infoLine = document.createElement("div");
+            infoLine.className = "small";
+            infoLine.style.marginTop = "6px";
+            infoLine.innerText = "Tip: draw with finger.";
+
+            controls.appendChild(saveBtn);
+            controls.appendChild(clearBtn);
+            container.appendChild(canvas);
+            container.appendChild(controls);
+            container.appendChild(infoLine);
+            gc.appendChild(container);
+
+            const ctx = canvas.getContext("2d", { alpha: false });
+
+            // state for drawing
+            let drawing = false;
+            let lastX = 0,
+              lastY = 0;
+            let activePointerId = null;
+
+            // setup canvas size with devicePixelRatio scaling; preserve image on resize
+            function resizeAndScale(keepImage = true) {
+              const rect = canvas.getBoundingClientRect();
+              const dpr = window.devicePixelRatio || 1;
+              const cssW = Math.max(10, Math.floor(rect.width));
+              const cssH = Math.max(10, Math.floor(rect.height));
+              // optionally keep image as data URL and redraw after resizing
+              let prevData = null;
+              if (keepImage && canvas.width && canvas.height) {
+                try {
+                  prevData = canvas.toDataURL();
+                } catch (e) {
+                  prevData = null;
+                }
+              }
+              canvas.width = Math.round(cssW * dpr);
+              canvas.height = Math.round(cssH * dpr);
+              canvas.style.width = cssW + "px";
+              canvas.style.height = cssH + "px";
+              // normalize drawing coordinates to CSS pixels by scaling context
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              // set default white background
+              ctx.fillStyle = "#fff";
+              ctx.fillRect(0, 0, cssW, cssH);
+              // restore previous drawing if available
+              if (prevData) {
+                const img = new Image();
+                img.onload = () => {
+                  try {
+                    ctx.drawImage(img, 0, 0, cssW, cssH);
+                  } catch (e) {}
+                };
+                img.src = prevData;
+              }
+              // set drawing style (in CSS px units)
+              ctx.lineJoin = "round";
+              ctx.lineCap = "round";
+              ctx.lineWidth = 4; // CSS px (will be scaled by ctx transform)
+              ctx.strokeStyle = "#ff69b4";
+            }
+
+            // initial sizing
+            resizeAndScale(false);
+            // resize on window change and when container size changes
+            window.addEventListener("resize", () => resizeAndScale(true));
+            // for responsive container changes, use ResizeObserver if available
+            if (window.ResizeObserver) {
+              const ro = new ResizeObserver(() => resizeAndScale(true));
+              ro.observe(canvas);
+            }
+
+            // helpers
+            function getPosFromEvent(e) {
+              const rect = canvas.getBoundingClientRect();
+              // use clientX/clientY which are CSS pixels, context transform handles DPR
+              return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+              };
+            }
+
+            function pointerDownHandler(e) {
+              // only handle primary pointer (usually first finger)
+              if (activePointerId !== null && e.pointerId !== activePointerId)
+                return;
+              if (e.button && e.button !== 0) return; // ignore non-left mouse buttons
+              e.preventDefault();
+              try {
+                canvas.setPointerCapture(e.pointerId);
+              } catch (err) {}
+              activePointerId = e.pointerId;
+              drawing = true;
+              const p = getPosFromEvent(e);
+              lastX = p.x;
+              lastY = p.y;
+              ctx.beginPath();
+              ctx.moveTo(lastX, lastY);
+            }
+
+            function pointerMoveHandler(e) {
+              if (!drawing || e.pointerId !== activePointerId) return;
+              e.preventDefault();
+              const p = getPosFromEvent(e);
+              ctx.lineTo(p.x, p.y);
+              ctx.stroke();
+              lastX = p.x;
+              lastY = p.y;
+            }
+
+            function endDrawing(e) {
+              if (e && e.pointerId && activePointerId !== e.pointerId) return;
+              if (!drawing) return;
+              drawing = false;
+              try {
+                if (activePointerId !== null)
+                  canvas.releasePointerCapture(activePointerId);
+              } catch (err) {}
+              activePointerId = null;
+            }
+
+            // pointer events
+            canvas.addEventListener("pointerdown", pointerDownHandler, {
+              passive: false,
+            });
+            canvas.addEventListener("pointermove", pointerMoveHandler, {
+              passive: false,
+            });
+            canvas.addEventListener("pointerup", endDrawing);
+            canvas.addEventListener("pointercancel", endDrawing);
+            // also listen globally to capture end if pointer leaves
+            window.addEventListener("pointerup", endDrawing);
+            window.addEventListener("pointercancel", endDrawing);
+
+            // Clear button
+            clearBtn.onclick = () => {
+              const rect = canvas.getBoundingClientRect();
+              ctx.clearRect(0, 0, rect.width, rect.height);
+              ctx.fillStyle = "#fff";
+              ctx.fillRect(0, 0, rect.width, rect.height);
+            };
+
+            // Save button: copy dataURL to clipboard (if available) and show popup
+            saveBtn.onclick = async () => {
+              try {
+                const data = canvas.toDataURL("image/png");
+                // Try clipboard first (some mobile browsers may not allow)
+                if (navigator.clipboard && navigator.clipboard.write) {
+                  const res = await fetch(data);
+                  const blob = await res.blob();
+                  const item = new ClipboardItem({ [blob.type]: blob });
+                  await navigator.clipboard.write([item]);
+                  showPopup("💾", "Saved image to clipboard.");
+                } else if (
+                  navigator.clipboard &&
+                  navigator.clipboard.writeText
+                ) {
+                  // fallback: write data URL as text
+                  await navigator.clipboard.writeText(data);
+                  showPopup("💾", "Saved data URL to clipboard.");
+                } else {
+                  // fallback: open image in new tab
+                  const w = window.open();
+                  w.document.write(`<img src="${data}" alt="doodle">`);
+                }
+              } catch (err) {
+                // fallback: open image in new tab
+                try {
+                  const data = canvas.toDataURL("image/png");
+                  const w = window.open();
+                  w.document.write(`<img src="${data}" alt="doodle">`);
+                } catch (e) {
+                  showPopup("⚠️", "Could not save doodle on this browser.");
+                }
+              }
+            };
+          }
+        }
+
+        /* ---------- Open Letter & Mystery ---------- */
+        function showOpenLetter() {
+          const html = `<h3 style="margin:0 0 8px">Open Letter 💌</h3>
+      <div style="line-height:1.6">
+        <p>Hey,</p>
+        <p>I just wanted to say a few simple things — I love the way you make small moments feel warm. Your messages brighten my day, and I can't wait for our next silly talk.</p>
+        <p>Distance can be hard, but thinking of you makes it softer. Thank you for being you.</p>
+        <p>— Always thinking of you.</p>
+      </div>
+      <div style="text-align:right;margin-top:12px"><button class="btn" id="closeLetter">Close</button></div>`;
+          showModal(html);
+          setTimeout(() => {
+            const b = document.getElementById("closeLetter");
+            if (b)
+              b.onclick = () => {
+                closeModal();
+                state.rewards.letter = true;
+                saveState();
+              };
+          }, 50);
+        }
+
+        function showMysteryBox() {
+          showModal(
+            `<h3 style="margin:0 0 8px">Mystery Box 🎁</h3><p>A tiny surprise — nothing personal. Click open to reveal.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn" id="openMysteryBtn">Open Box</button> <button class="btn ghost" id="closeMysteryBtn">Close</button></div><div id="mysteryResult" style="margin-top:12px"></div>`
+          );
+          setTimeout(() => {
+            const openBtn = document.getElementById("openMysteryBtn"),
+              closeBtn = document.getElementById("closeMysteryBtn");
+            if (openBtn)
+              openBtn.onclick = () => {
+                const pool = [
+                  {
+                    emoji: "🌟",
+                    text: "You found a tiny star — you light up my day.",
+                  },
+                  {
+                    emoji: "🍪",
+                    text: "A sweet treat — save one for me (virtually).",
+                  },
+                  {
+                    emoji: "🎈",
+                    text: "A silly balloon — floating with my feelings.",
+                  },
+                  { emoji: "🍫", text: "Chocolate surprise — sweet like you." },
+                  { emoji: "✨", text: "Sparkle token — a tiny glitter." },
+                  {
+                    emoji: "🎨",
+                    text: "A mini art card — doodle for me sometime.",
+                  },
+                ];
+                const pick = pool[Math.floor(rand(0, pool.length))];
+                const res = document.getElementById("mysteryResult");
+                if (res)
+                  res.innerHTML = `<div style="font-size:36px">${pick.emoji}</div><div style="margin-top:8px">${pick.text}</div>`;
+                state.rewards.mystery = true;
+                saveState();
+              };
+            if (closeBtn) closeBtn.onclick = closeModal;
+          }, 50);
+        }
+
+        /* ---------- Mall ---------- */
+        function buildMallItems() {
+          return [
+            {
+              id: "i1",
+              emoji: "🧸",
+              label: "Teddy Bear",
+              lines: ["If I were a teddy, I'd hug you every day."],
+            },
+            {
+              id: "i2",
+              emoji: "🌹",
+              label: "Roses",
+              lines: ["A rose for your smile."],
+            },
+            {
+              id: "i3",
+              emoji: "🍫",
+              label: "Chocolates",
+              lines: ["Sweet like your messages."],
+            },
+            {
+              id: "i4",
+              emoji: "🍦",
+              label: "Ice Cream",
+              lines: ["Save me a bite in the video date."],
+            },
+            {
+              id: "i5",
+              emoji: "⭐",
+              label: "Shooting Star",
+              lines: ["Make one wish — I'll try to help."],
+            },
+            {
+              id: "i6",
+              emoji: "🎈",
+              label: "Balloon",
+              lines: ["Floating thoughts of you."],
+            },
+            {
+              id: "i7",
+              emoji: "💍",
+              label: "Promise Ring",
+              lines: ["A small promise, big meaning."],
+            },
+            {
+              id: "i8",
+              emoji: "🌸",
+              label: "Fragrance",
+              lines: ["A scent that brings a smile."],
+            },
+            {
+              id: "i9",
+              emoji: "📚",
+              label: "Poetry Book",
+              lines: ["A poem that whispers your name."],
+            },
+            {
+              id: "i10",
+              emoji: "🎵",
+              label: "Song",
+              lines: ["This tune makes me think of you."],
+            },
+            {
+              id: "i11",
+              emoji: "🎬",
+              label: "Movie Night",
+              lines: ["Popcorn + you on screen = perfect."],
+            },
+            {
+              id: "i12",
+              emoji: "☕",
+              label: "Coffee Date",
+              lines: ["Coffee and long talks someday."],
+            },
+            {
+              id: "i13",
+              emoji: "🍬",
+              label: "Candies",
+              lines: ["Colorful and a bit mischievous."],
+            },
+            {
+              id: "i14",
+              emoji: "💎",
+              label: "Tiny Jewel",
+              lines: ["A sparkle just for you."],
+            },
+            {
+              id: "i15",
+              emoji: "🎩",
+              label: "Cute Hat",
+              lines: ["Send me a selfie wearing it."],
+            },
+            {
+              id: "i16",
+              emoji: "📷",
+              label: "Photo Booth",
+              lines: ["Snap a silly picture for me."],
+            },
+            {
+              id: "i17",
+              emoji: "🎮",
+              label: "Arcade",
+              lines: ["Arcade time — win a treat!"],
+            },
+            {
+              id: "i18",
+              emoji: "🧊",
+              label: "Frozen Treat",
+              lines: ["Cool like your charm."],
+            },
+            {
+              id: "i19",
+              emoji: "🕯️",
+              label: "Candlelight",
+              lines: ["Soft glow, softer moments."],
+            },
+            {
+              id: "i20",
+              emoji: "✈️",
+              label: "Future Trip",
+              lines: ["One day we'll book the tickets."],
+            },
+            {
+              id: "i21",
+              emoji: "✉️",
+              label: "Sweet Note",
+              lines: ["A little note tucked away."],
+            },
+            {
+              id: "i22",
+              emoji: "🛏️",
+              label: "Pillow",
+              lines: ["Rest easy — I'll be in your dreams."],
+            },
+            {
+              id: "i23",
+              emoji: "🧁",
+              label: "Cupcake",
+              lines: ["Small treat, big smile."],
+            },
+            {
+              id: "i24",
+              emoji: "🎁",
+              label: "Gift Box",
+              lines: ["Wrapped with a mental bow."],
+            },
+            {
+              id: "i25",
+              emoji: "🌅",
+              label: "Sunset View",
+              lines: ["Wish we could watch together."],
+            },
+            {
+              id: "i26",
+              emoji: "🌧️",
+              label: "Rainy Walk",
+              lines: ["One day we'll dance in the rain."],
+            },
+            {
+              id: "i27",
+              emoji: "🪄",
+              label: "Magic Wand",
+              lines: ["A tiny wish, granted with a smile."],
+            },
+            {
+              id: "i28",
+              emoji: "🍷",
+              label: "Wine Night",
+              lines: ["Cheers to future memories."],
+            },
+            {
+              id: "i29",
+              emoji: "🍿",
+              label: "Snack Pack",
+              lines: ["Save me a share on movie night."],
+            },
+            {
+              id: "i30",
+              emoji: "🧦",
+              label: "Cozy Socks",
+              lines: ["Keep warm — think of me."],
+            },
+            {
+              id: "i31",
+              emoji: "🖼️",
+              label: "Picture Frame",
+              lines: ["Frame a memory we make later."],
+            },
+            {
+              id: "i32",
+              emoji: "🛍️",
+              label: "Shopping Bag",
+              lines: ["Retail therapy together someday."],
+            },
+            {
+              id: "i33",
+              emoji: "🎀",
+              label: "Ribbon",
+              lines: ["Tie it on and smile for me."],
+            },
+            {
+              id: "i34",
+              emoji: "🪁",
+              label: "Kite",
+              lines: ["Fly high but always connected with me  ."],
+            },
+            {
+              id: "i35",
+              emoji: "🧴",
+              label: "Care Kit",
+              lines: ["A small kit for cozy days."],
+            },
+            {
+              id: "i36",
+              emoji: "📅",
+              label: "Calendar",
+              lines: ["Mark a silly date for us."],
+            },
+            {
+              id: "i37",
+              emoji: "🔐",
+              label: "Secret Box",
+              lines: ["Open only when curious."],
+            },
+            {
+              id: "i38",
+              emoji: "🕶️",
+              label: "Cool Shades",
+              lines: ["Look extra cool on video."],
+            },
+            {
+              id: "i39",
+              emoji: "🧩",
+              label: "Puzzle",
+              lines: ["Solve it together over call."],
+            },
+            {
+              id: "i40",
+              emoji: "🖊️",
+              label: "Pen",
+              lines: ["Write me a quick line sometime."],
+            },
+            {
+              id: "i41",
+              emoji: "📖",
+              label: "Mini Journal",
+              lines: ["Scribble a little secret within."],
+            },
+            {
+              id: "i42",
+              emoji: "🎐",
+              label: "Wind Chime",
+              lines: ["Soft music for quiet nights."],
+            },
+            {
+              id: "i43",
+              emoji: "🪴",
+              label: "Little Plant",
+              lines: ["Grow something together one day."],
+            },
+            {
+              id: "i44",
+              emoji: "🧭",
+              label: "Map",
+              lines: ["Plot a small escape for us."],
+            },
+            {
+              id: "i45",
+              emoji: "🛶",
+              label: "Boat Ride",
+              lines: ["A slow ride, lots of quiet talk."],
+            },
+            {
+              id: "i46",
+              emoji: "🏞️",
+              label: "Picnic",
+              lines: ["Pack snacks, meet halfway (someday)."],
+            },
+            {
+              id: "i47",
+              emoji: "📺",
+              label: "Series Night",
+              lines: ["Binge-watch and discuss silly theories."],
+            },
+            {
+              id: "i48",
+              emoji: "💡",
+              label: "Idea Jar",
+              lines: ["Pull a silly idea for our next chat."],
+            },
+            {
+              id: "i49",
+              emoji: "🔭",
+              label: "Stargaze Kit",
+              lines: ["Look up and send a star picture."],
+            },
+            {
+              id: "i50",
+              emoji: "🧧",
+              label: "Little Surprise",
+              lines: ["Small surprise — big smile."],
+            },
+          ];
+        }
+
+        function buildMallGrid() {
+          const grid = document.getElementById("mallGrid");
+          grid.innerHTML = "";
+          const items = buildMallItems();
+          items.forEach((it) => {
+            const d = document.createElement("div");
+            d.className = "card-item";
+            d.innerHTML = `<div style="font-size:28px">${it.emoji}</div><div style="margin-top:8px;font-weight:700">${it.label}</div>`;
+            d.onclick = () => {
+              if (it.id === "i17") {
+                localStorage.setItem("startTab", "hearts");
+                navigate("games");
+                return;
+              }
+              showPopup(it.emoji, it.lines[0] || "A small surprise");
+              const peek = document.getElementById("mallPeek");
+              if (peek)
+                peek.innerHTML = `You peeked at: <strong>${it.label}</strong>`;
+              state.rewards[it.id] = true;
+              saveState();
+            };
+            grid.appendChild(d);
+          });
+        }
+
+        /* ---------- start ---------- */
+        render();
+        updateRewardUI();
+
+        // expose for debugging if needed
+        window._romance = { state, navigate, saveState };
+      })(); // IIFE
+    </script>
+  </body>
+</html>
